@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<!--
+  صفحة تمثيلية (برانك / عرض فقط)
+  لا تقوم بأي اختراق حقيقي، ولا تجمع أو ترسل أي بيانات.
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05060a" />
+<meta name="robots" content="noindex, nofollow" />
+<title>تحذير أمني</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+
+  :root{
+    --bg:#05060a;
+    --panel:#0a0d14;
+    --panel-2:#0c1018;
+    --line:rgba(255,255,255,.09);
+    --red:#ff2b3d;
+    --red-dark:#b30d1c;
+    --green:#39ff88;
+    --cyan:#22d3ee;
+    --txt:#e9eefb;
+    --dim:#8a95ab;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  }
+
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100dvh;
+    background:var(--bg);
+    color:var(--txt);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+    overflow-x:hidden;
+  }
+  body.locked{overflow:hidden}
+  ::selection{background:rgba(255,43,61,.35);color:#fff}
+
+  /* ===== خلفية ===== */
+  #rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.7;pointer-events:none}
+  .fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .fx.scan{
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.05) 0 1px,transparent 1px 4px);
+    opacity:.35;
+    mix-blend-mode:overlay;
+  }
+  .fx.vignette{
+    background:radial-gradient(120% 90% at 50% 8%,transparent 38%,rgba(0,0,0,.7) 100%);
+  }
+
+  /* ===== نافذة التحذير ===== */
+  .alert{
+    position:fixed;inset:0;z-index:60;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    background:
+      radial-gradient(90% 60% at 50% 0%,rgba(255,43,61,.20),transparent 62%),
+      radial-gradient(120% 90% at 50% 100%,#130409 0%,#08060a 55%,#05060a 100%);
+    transition:opacity .45s ease,visibility .45s ease;
+  }
+  .alert.hide{opacity:0;visibility:hidden;pointer-events:none}
+
+  .alert-card{
+    position:relative;
+    width:100%;max-width:440px;
+    margin:auto;
+    text-align:center;
+    padding:24px 18px 18px;
+    border:1px solid rgba(255,43,61,.32);
+    border-radius:22px;
+    background:linear-gradient(180deg,rgba(26,10,15,.97),rgba(9,7,10,.99));
+    box-shadow:
+      0 0 0 1px rgba(255,43,61,.06) inset,
+      0 24px 70px rgba(0,0,0,.75),
+      0 0 70px rgba(255,43,61,.1);
+    animation:cardIn .55s cubic-bezier(.2,.9,.25,1) both;
+  }
+  .alert-card::before{
+    content:"";position:absolute;top:0;right:18%;left:18%;height:2px;
+    background:linear-gradient(90deg,transparent,var(--red),transparent);
+    filter:blur(.4px);
+  }
+
+  .alert-top{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 12px;border-radius:999px;
+    font-size:10.5px;font-weight:800;letter-spacing:.6px;
+    color:#ffb3ba;
+    background:rgba(255,43,61,.1);
+    border:1px solid rgba(255,43,61,.3);
+  }
+  .alert-top .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--red);
+    box-shadow:0 0 10px var(--red);
+    animation:blink 1s steps(1) infinite;
+  }
+
+  .alert-icon{
+    width:66px;height:66px;margin:16px auto 0;
+    display:grid;place-items:center;
+    border-radius:50%;
+    border:1px solid rgba(255,43,61,.35);
+    background:radial-gradient(circle at 50% 35%,rgba(255,43,61,.22),rgba(255,43,61,.04));
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+
+  .alert-title{
+    margin:14px 0 8px;
+    font-size:clamp(27px,8.6vw,40px);
+    font-weight:900;
+    line-height:1.2;
+    color:#fff;
+    text-shadow:0 0 26px rgba(255,43,61,.5);
+  }
+  .alert-sub{
+    margin:0;
+    font-size:13.5px;
+    line-height:1.85;
+    color:#c9aeb3;
+  }
+
+  .stolen{
+    list-style:none;
+    margin:16px 0 0;
+    padding:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:7px;
+    text-align:right;
+  }
+  .stolen li{
+    display:flex;align-items:center;gap:7px;
+    padding:8px 9px;
+    border-radius:10px;
+    font-size:12.5px;
+    color:#d9c4c8;
+    background:rgba(255,43,61,.055);
+    border:1px solid rgba(255,43,61,.14);
+  }
+  .stolen li::before{
+    content:"✕";
+    font-size:11px;font-weight:900;line-height:1;
+    color:var(--red);
+    text-shadow:0 0 8px rgba(255,43,61,.7);
+  }
+
+  .alert-progress{margin-top:16px}
+  .bar{
+    height:8px;border-radius:99px;overflow:hidden;
+    background:#171b25;
+    border:1px solid rgba(255,255,255,.05);
+  }
+  .bar > i{
+    display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#ff2b3d,#ff7a5c);
+    box-shadow:0 0 14px rgba(255,43,61,.55);
+    transition:width .5s ease;
+  }
+  .alert-meta{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:7px;
+    font-size:11.5px;
+    color:#a98e93;
+  }
+  .alert-meta b{
+    font-family:var(--mono);
+    font-size:12px;
+    color:#ffb3ba;
+  }
+
+  .btn-close{
+    appearance:none;
+    border:0;
+    width:100%;
+    min-height:52px;
+    margin-top:16px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:14px;
+    cursor:pointer;
+    touch-action:manipulation;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:800;
+    color:#fff;
+    background:linear-gradient(180deg,#ff4353,#c2101f);
+    box-shadow:
+      0 12px 30px rgba(255,43,61,.3),
+      inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .14s ease,filter .14s ease;
+  }
+  .btn-close:active{transform:scale(.975);filter:brightness(.9)}
+  .btn-close span{font-size:20px;line-height:1;opacity:.9}
+
+  .alert-note{
+    margin-top:10px;
+    font-size:11px;
+    line-height:1.7;
+    color:#7d6a6f;
+  }
+
+  /* ===== الصفحة ===== */
+  .page{
+    position:relative;z-index:2;
+    max-width:720px;
+    margin:0 auto;
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom));
+  }
+  .page:focus{outline:none}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:rgba(10,13,20,.72);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--dim);
+  }
+  .tb-left{display:flex;align-items:center;gap:7px;direction:ltr}
+  .tb-left b{color:#cfd8e8;font-weight:700}
+  .led{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 10px var(--green);
+    animation:blink 1.6s steps(1) infinite;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:3px 9px;border-radius:999px;
+    font-size:10.5px;
+    color:#ffb3ba;
+    background:rgba(255,43,61,.12);
+    border:1px solid rgba(255,43,61,.3);
+  }
+  .pill::before{
+    content:"";width:5px;height:5px;border-radius:50%;
+    background:var(--red);
+    box-shadow:0 0 8px var(--red);
+    animation:blink 1s steps(1) infinite;
+  }
+
+  .hero{margin-top:22px;text-align:center}
+  .kicker{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:6px 12px;border-radius:999px;
+    font-size:10.5px;font-weight:800;letter-spacing:.5px;
+    color:#ff8b96;
+    background:rgba(255,43,61,.08);
+    border:1px solid rgba(255,43,61,.25);
+  }
+  .hero-title{
+    margin:14px 0 10px;
+    font-size:clamp(30px,9.6vw,50px);
+    font-weight:900;
+    line-height:1.18;
+    color:#fff;
+    text-shadow:
+      0 0 30px rgba(255,43,61,.4),
+      0 0 70px rgba(255,43,61,.15);
+  }
+  .hero-sub{
+    margin:0 auto;
+    max-width:34ch;
+    font-size:14.5px;
+    line-height:1.9;
+    color:var(--dim);
+  }
+
+  .name-card{
+    margin-top:18px;
+    padding:18px 16px;
+    border-radius:16px;
+    text-align:center;
+    border:1px solid rgba(255,43,61,.26);
+    background:linear-gradient(180deg,rgba(255,43,61,.08),rgba(10,13,20,.65));
+    box-shadow:0 0 40px rgba(255,43,61,.06) inset;
+  }
+  .nc-label{
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:2px;
+    color:#ff8b96;
+  }
+  .nc-name{
+    margin-top:8px;
+    font-size:clamp(22px,6.8vw,32px);
+    font-weight:900;
+    line-height:1.35;
+    color:#fff;
+    text-shadow:0 0 26px rgba(255,43,61,.4);
+  }
+  .nc-text{
+    margin:10px 0 0;
+    font-size:13.5px;
+    line-height:1.95;
+    color:#c9d2e3;
+  }
+
+  .stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:14px;
+  }
+  .stat{
+    padding:14px 12px;
+    border-radius:14px;
+    text-align:center;
+    background:var(--panel);
+    border:1px solid var(--line);
+  }
+  .stat .num{
+    font-family:var(--mono);
+    font-size:clamp(20px,6vw,26px);
+    font-weight:800;
+    color:var(--green);
+    text-shadow:0 0 18px rgba(57,255,136,.35);
+    direction:ltr;
+  }
+  .stat .lbl{
+    margin-top:4px;
+    font-size:12px;
+    color:var(--dim);
+  }
+
+  .term{
+    margin-top:14px;
+    border-radius:14px;
+    overflow:hidden;
+    background:#070a10;
+    border:1px solid var(--line);
+  }
+  .term-bar{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 12px;
+    background:var(--panel-2);
+    border-bottom:1px solid var(--line);
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--dim);
+  }
+  .dots{display:flex;gap:5px}
+  .dots i{display:block;width:8px;height:8px;border-radius:50%;background:#2a3346}
+  .term-body{
+    min-height:180px;
+    max-height:260px;
+    padding:12px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    font-family:var(--mono);
+    font-size:12.5px;
+    line-height:1.95;
+    color:#b9c4d8;
+    direction:rtl;
+    text-align:right;
+  }
+  .term-body::-webkit-scrollbar{width:6px}
+  .term-body::-webkit-scrollbar-thumb{background:#243047;border-radius:99px}
+  .ln{
+    word-break:break-word;
+    animation:lnIn .28s ease both;
+  }
+  .ln.prompt{
+    color:var(--green);
+    display:flex;align-items:center;gap:4px;
+    direction:ltr;text-align:left;justify-content:flex-start;
+  }
+  .ln.prompt .tag{margin-left:0;margin-right:6px;min-width:0}
+  .tag{
+    display:inline-block;
+    min-width:30px;
+    margin-left:6px;
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:.5px;
+    color:var(--cyan);
+  }
+  .tag.ok{color:var(--green)}
+  .tag.bad{color:var(--red)}
+  .tag.sys{color:#8a95ab}
+  .cmd{font-family:var(--mono);font-size:11.5px;color:var(--green)}
+  .cursor{
+    display:inline-block;
+    width:8px;height:14px;
+    margin-left:2px;
+    background:var(--green);
+    box-shadow:0 0 10px rgba(57,255,136,.6);
+    vertical-align:middle;
+    animation:blink .9s steps(1) infinite;
+  }
+
+  .panel{
+    margin-top:14px;
+    padding:14px;
+    border-radius:14px;
+    background:var(--panel);
+    border:1px solid var(--line);
+  }
+  .row{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:6px;
+    font-size:13px;
+    color:#c7d0e2;
+  }
+  .row b{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--green);
+  }
+  .panel .bar{margin-bottom:12px}
+  .panel .bar:last-child{margin-bottom:0}
+  .panel .bar > i{
+    background:linear-gradient(90deg,#39ff88,#22d3ee);
+    box-shadow:0 0 12px rgba(57,255,136,.5);
+    transition:width 1.2s cubic-bezier(.2,.8,.2,1);
+  }
+  .panel .bar.red > i{
+    background:linear-gradient(90deg,#ff2b3d,#ff7a5c);
+    box-shadow:0 0 12px rgba(255,43,61,.5);
+  }
+
+  .foot{
+    margin-top:18px;
+    text-align:center;
+    font-size:11.5px;
+    line-height:1.9;
+    color:#5f6a7f;
+  }
+  .foot .warn{
+    display:block;
+    margin-bottom:4px;
+    font-size:12px;
+    font-weight:700;
+    color:#ff8b96;
+  }
+  .foot b{color:#c9d2e3}
+
+  /* ===== تأثير Glitch ===== */
+  .glitch{position:relative;display:inline-block}
+  .glitch::before,
+  .glitch::after{
+    content:attr(data-text);
+    position:absolute;left:0;top:0;
+    width:100%;
+    pointer-events:none;
+    opacity:0;
+  }
+  .glitch::before{
+    color:#22d3ee;
+    text-shadow:0 0 10px rgba(34,211,238,.7);
+    animation:glitchA 3.2s infinite linear;
+  }
+  .glitch::after{
+    color:#ff2b3d;
+    text-shadow:0 0 10px rgba(255,43,61,.7);
+    animation:glitchB 2.7s infinite linear;
+  }
+
+  /* ===== ظهور الصفحة ===== */
+  .reveal{
+    opacity:0;
+    transform:translateY(12px);
+    transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1);
+    transition-delay:var(--d,0ms);
+  }
+  .page.live .reveal{opacity:1;transform:none}
+
+  /* ===== حركات ===== */
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(18px) scale(.97)}
+    to{opacity:1;transform:none}
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 30px rgba(255,43,61,.2),inset 0 0 20px rgba(255,43,61,.08)}
+    50%{box-shadow:0 0 46px rgba(255,43,61,.4),inset 0 0 26px rgba(255,43,61,.16)}
+  }
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
+  @keyframes lnIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  @keyframes glitchA{
+    0%,88%,100%{opacity:0;transform:translate(0);clip-path:inset(0 0 100% 0)}
+    89%{opacity:.85;transform:translate(-3px,-1px);clip-path:inset(8% 0 52% 0)}
+    92%{opacity:.85;transform:translate(2px,1px);clip-path:inset(58% 0 12% 0)}
+    95%{opacity:.7;transform:translate(-1px,2px);clip-path:inset(30% 0 45% 0)}
+    98%{opacity:0}
+  }
+  @keyframes glitchB{
+    0%,90%,100%{opacity:0;transform:translate(0);clip-path:inset(0 0 100% 0)}
+    91%{opacity:.8;transform:translate(3px,1px);clip-path:inset(20% 0 40% 0)}
+    94%{opacity:.8;transform:translate(-2px,-1px);clip-path:inset(60% 0 8% 0)}
+    97%{opacity:.6;transform:translate(1px,-2px);clip-path:inset(40% 0 35% 0)}
+  }
+
+  /* ===== شاشات صغيرة الارتفاع ===== */
+  @media (max-height:700px){
+    .alert-card{padding:18px 14px 14px}
+    .alert-icon{width:54px;height:54px;margin-top:12px}
+    .alert-title{margin:10px 0 6px}
+    .alert-sub{font-size:12.5px}
+    .stolen{margin-top:12px}
+    .alert-progress{margin-top:12px}
+    .btn-close{min-height:48px;margin-top:12px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="fx scan" aria-hidden="true"></div>
+<div class="fx vignette" aria-hidden="true"></div>
+
+<!-- ===== نافذة التحذير ===== -->
+<div class="alert" id="alert" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertDesc">
+  <div class="alert-card">
+    <div class="alert-top"><span class="dot"></span> تحذير أمني · SECURITY ALERT</div>
+
+    <div class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="32" height="32">
+        <path d="M20 29v-9a12 12 0 0 1 22.5-5.8" fill="none" stroke="#ff2b3d" stroke-width="4" stroke-linecap="round"/>
+        <rect x="14" y="28" width="36" height="27" rx="7" fill="none" stroke="#ff2b3d" stroke-width="4"/>
+        <circle cx="32" cy="39" r="3.6" fill="#ff2b3d"/>
+        <path d="M32 42.5V48" stroke="#ff2b3d" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <h1 class="alert-title glitch" id="alertTitle" data-text="تم اختراق بياناتك">تم اختراق بياناتك</h1>
+    <p class="alert-sub" id="alertDesc">تم الوصول إلى جهازك وجميع حساباتك الشخصية، وجارٍ سحب البيانات الآن.</p>
+
+    <ul class="stolen">
+      <li>جهات الاتصال</li>
+      <li>الصور والوسائط</li>
+      <li>كلمات المرور</li>
+      <li>المحادثات</li>
+      <li>الملفات</li>
+      <li>تطبيقات التواصل</li>
+    </ul>
+
+    <div class="alert-progress">
+      <div class="bar"><i id="alertFill"></i></div>
+      <div class="alert-meta"><span>جارٍ سحب البيانات...</span><b id="alertPct">0%</b></div>
+    </div>
+
+    <button class="btn-close" id="closeAlert" type="button">إغلاق التحذير <span aria-hidden="true">×</span></button>
+    <div class="alert-note">إغلاق التحذير لا يوقف العملية — البيانات سبق سحبها.</div>
+  </div>
+</div>
+
+<!-- ===== الصفحة الرئيسية ===== -->
+<main class="page" id="page" tabindex="-1" inert>
+  <header class="topbar">
+    <div class="tb-left"><span class="led"></span><b>root@breach</b><span>:~#</span></div>
+    <div class="pill">اتصال نشط</div>
+  </header>
+
+  <section class="hero reveal" style="--d:0ms">
+    <span class="kicker">ACCESS GRANTED · تم الوصول بنجاح</span>
+    <h1 class="hero-title glitch" data-text="تم اختراق جميع بياناتك">تم اختراق جميع بياناتك</h1>
+    <p class="hero-sub">تم سحب كل الملفات والوسائط ومعلومات الحسابات الشخصية من هذا الجهاز.</p>
+  </section>
+
+  <section class="name-card reveal" style="--d:120ms">
+    <div class="nc-label">المخترق</div>
+    <div class="nc-name glitch" data-text="المهندس أمجد خليل الشامي">المهندس أمجد خليل الشامي</div>
+    <p class="nc-text">المهندس أمجد خليل الشامي اخترق جميع بياناتك ومعلومات حساباتك الشخصية وجميع الوسائط.</p>
+  </section>
+
+  <section class="stats reveal" style="--d:220ms" aria-label="إحصائيات العملية">
+    <div class="stat"><div class="num" data-count="1284">0</div><div class="lbl">ملف تم سحبه</div></div>
+    <div class="stat"><div class="num" data-count="7">0</div><div class="lbl">حساب مخترق</div></div>
+    <div class="stat"><div class="num" data-count="349">0</div><div class="lbl">صورة وفيديو</div></div>
+    <div class="stat"><div class="num" data-count="92">0</div><div class="lbl">محادثة منسوخة</div></div>
+  </section>
+
+  <section class="term reveal" style="--d:320ms">
+    <div class="term-bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      breach.log — جلسة نشطة
+    </div>
+    <div class="term-body" id="log" aria-label="سجل العملية"></div>
+  </section>
+
+  <section class="panel reveal" style="--d:420ms" aria-label="حالة سحب البيانات">
+    <div class="row"><span>سحب الملفات</span><b>100%</b></div>
+    <div class="bar"><i data-w="100"></i></div>
+    <div class="row"><span>الصور ومقاطع الفيديو</span><b>100%</b></div>
+    <div class="bar"><i data-w="100"></i></div>
+    <div class="row"><span>كلمات المرور والحسابات</span><b>100%</b></div>
+    <div class="bar"><i data-w="100"></i></div>
+    <div class="row"><span>المحادثات</span><b>96%</b></div>
+    <div class="bar red"><i data-w="96"></i></div>
+    <div class="row"><span>رفع البيانات إلى السيرفر</span><b>100%</b></div>
+    <div class="bar"><i data-w="100"></i></div>
+  </section>
+
+  <footer class="foot reveal" style="--d:520ms">
+    <span class="warn">⚠ نسخة كاملة من بياناتك أصبحت الآن خارج جهازك.</span>
+    تم إنشاء هذه الجلسة بواسطة <b>المهندس أمجد خليل الشامي</b>.
+  </footer>
+</main>
+
+<noscript><style>#alert{display:none}</style></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var alertEl = document.getElementById('alert');
+  var closeBtn = document.getElementById('closeAlert');
+  var page = document.getElementById('page');
+  var logEl = document.getElementById('log');
+  var pctEl = document.getElementById('alertPct');
+  var fillEl = document.getElementById('alertFill');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* منع تمرير الخلفية أثناء ظهور التحذير */
+  document.body.classList.add('locked');
+  setTimeout(function () {
+    try { closeBtn.focus({ preventScroll: true }); } catch (e) {}
+  }, 400);
+
+  function buzz(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+  buzz([0, 70, 50, 110]);
+
+  /* شريط تقدم وهمي داخل نافذة التحذير */
+  var pct = 0;
+  var pTimer = 0;
+  function tick() {
+    if (pct >= 86) return;
+    pct = Math.min(86, pct + 1 + Math.random() * 6);
+    pctEl.textContent = Math.round(pct) + '%';
+    fillEl.style.width = pct + '%';
+    pTimer = setTimeout(tick, 320 + Math.random() * 520);
+  }
+  tick();
+
+  /* سجل الطرفية */
+  var LOG = [
+    { k: 'sys',  tag: '#',  s: 'بدء الاتصال بالجهاز المستهدف...' },
+    { k: 'info', tag: '>',  s: 'الجهاز: هذا الجهاز · الشبكة: Wi-Fi' },
+    { k: 'info', tag: '>',  s: 'تحديد الموقع التقريبي... تم' },
+    { k: 'ok',   tag: 'OK', s: 'تجاوز قفل الشاشة بنجاح' },
+    { k: 'ok',   tag: 'OK', s: 'سحب الصور ومقاطع الفيديو (349 ملف)' },
+    { k: 'ok',   tag: 'OK', s: 'سحب جهات الاتصال (412 جهة)' },
+    { k: 'ok',   tag: 'OK', s: 'استخراج كلمات المرور المحفوظة (7 حسابات)' },
+    { k: 'ok',   tag: 'OK', s: 'نسخ المحادثات (92 محادثة)' },
+    { k: 'ok',   tag: 'OK', s: 'رفع البيانات إلى السيرفر البعيد' },
+    { k: 'bad',  tag: '!!', s: 'تم تفعيل الوصول الدائم إلى الجهاز' },
+    { k: 'sys',  tag: '#',  s: 'اكتملت العملية بنجاح — لا يمكن التراجع' }
+  ];
+
+  function addLine(item) {
+    if (!logEl) return;
+    var line = document.createElement('div');
+    line.className = 'ln';
+    var tag = document.createElement('span');
+    tag.className = 'tag ' + item.k;
+    tag.textContent = item.tag;
+    line.appendChild(tag);
+    line.appendChild(document.createTextNode(item.s));
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function addPrompt() {
+    if (!logEl) return;
+    var line = document.createElement('div');
+    line.className = 'ln prompt';
+    var tag = document.createElement('span');
+    tag.className = 'tag sys';
+    tag.textContent = '#';
+    var cmd = document.createElement('span');
+    cmd.className = 'cmd';
+    cmd.textContent = ' root@breach:~# ';
+    var cur = document.createElement('span');
+    cur.className = 'cursor';
+    line.appendChild(tag);
+    line.appendChild(cmd);
+    line.appendChild(cur);
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  /* عدادات الأرقام */
+  function countUp(el) {
+    var target = Number(el.getAttribute('data-count')) || 0;
+    var dur = 1300;
+    var t0 = performance.now();
+    function frame(t) {
+      var p = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * e).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* مطر المصفوفة */
+  var rainStarted = false;
+  function startRain() {
+    if (rainStarted || reduceMotion) return;
+    rainStarted = true;
+
+    var c = document.getElementById('rain');
+    if (!c || !c.getContext) return;
+    var ctx = c.getContext('2d');
+    var glyphs = '01ABCDEF#$%&@アカサタナハマヤラワ';
+    var cols = [];
+    var size = 16;
+    var w = 0;
+    var h = 0;
+    var last = 0;
+
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      c.width = Math.floor(w * dpr);
+      c.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      size = w < 480 ? 14 : 17;
+      var n = Math.ceil(w / size);
+      cols = [];
+      for (var i = 0; i < n; i++) cols.push(Math.random() * -40);
+      ctx.fillStyle = '#05060a';
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function frame(t) {
+      requestAnimationFrame(frame);
+      if (t - last < 70) return;
+      last = t;
+      ctx.fillStyle = 'rgba(5,6,10,.18)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = size + 'px monospace';
+      for (var i = 0; i < cols.length; i++) {
+        var x = i * size;
+        var y = cols[i] * size;
+        var ch = glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+        ctx.fillStyle = Math.random() < 0.05 ? 'rgba(255,43,61,.9)' : 'rgba(57,255,136,.65)';
+        ctx.fillText(ch, x, y);
+        if (y > h && Math.random() > 0.972) cols[i] = 0;
+        cols[i]++;
+      }
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+    requestAnimationFrame(frame);
+  }
+
+  /* تشغيل الصفحة بعد إغلاق التحذير */
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+
+    page.classList.add('live');
+    page.removeAttribute('inert');
+    startRain();
+
+    var nums = document.querySelectorAll('[data-count]');
+    for (var i = 0; i < nums.length; i++) countUp(nums[i]);
+
+    var bars = document.querySelectorAll('.panel .bar > i[data-w]');
+    for (var j = 0; j < bars.length; j++) {
+      (function (el, idx) {
+        setTimeout(function () {
+          el.style.width = el.getAttribute('data-w') + '%';
+        }, 260 + idx * 130);
+      })(bars[j], j);
+    }
+
+    var delay = 260;
+    for (var k = 0; k < LOG.length; k++) {
+      (function (item, d) {
+        setTimeout(function () { addLine(item); }, d);
+      })(LOG[k], delay);
+      delay += 200 + Math.random() * 230;
+    }
+    setTimeout(addPrompt, delay + 220);
+  }
+
+  var closed = false;
+  function closeAlert() {
+    if (closed) return;
+    closed = true;
+
+    clearTimeout(pTimer);
+    pctEl.textContent = '100%';
+    fillEl.style.width = '100%';
+    alertEl.classList.add('hide');
+    document.body.classList.remove('locked');
+
+    buzz([0, 35, 45, 35]);
+    start();
+
+    setTimeout(function () {
+      if (alertEl && alertEl.parentNode) alertEl.parentNode.removeChild(alertEl);
+    }, 550);
+
+    try { page.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  closeBtn.addEventListener('click', closeAlert);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAlert();
+  });
+})();
+</script>
+</body>
+</html>
